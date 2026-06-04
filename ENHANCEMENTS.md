@@ -21,7 +21,7 @@ This document proposes enhancements to the Live and Let Code (LLC) methodology t
 | Manual template/skill maintenance | Overhead for teams | Auto-sync + versioning |
 | API costs with reasoning models | $200-400/project average | Model routing + caching |
 | No Jira/Linear integration | Context switching | Bidirectional sync scripts |
-| Tests depend on human discipline | Quality inconsistency | Test-first enforcement |
+| Tests depend on human discipline | Quality inconsistency | **Pre-commit hook enforcement** |
 | Prototyping subflow lacks MCP | Limited dynamic context | MCP server integration |
 
 ---
@@ -131,6 +131,8 @@ cache:
 | `config/llc-config.yaml` | Central configuration for modes, routing, integrations |
 | `scripts/validate-gate.py` | Automated gate validation with AI |
 | `scripts/init-project.py` | Interactive project setup wizard |
+| `scripts/pre-commit` | Test enforcement hook (blocks commits without tests) |
+| `docs/testing/TEST_ENFORCEMENT_HOOK.md` | Documentation for test enforcement |
 | `ENHANCEMENTS.md` | This document |
 
 ---
