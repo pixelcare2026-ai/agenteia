@@ -1,0 +1,227 @@
+# LLC Configuration — Model Routing & Operation Modes
+
+**Version:** 2.0.0 (Enhanced)  
+**Purpose:** Configure operation modes, model routing, and cost optimization for the LLC pipeline.
+
+---
+
+## 🎯 Operation Modes
+
+The LLC pipeline now supports **three operation modes** to adapt rigor to project risk:
+
+| Mode | Gates | Best For | Time Savings | Risk Level |
+|------|-------|----------|--------------|------------|
+| **Enterprise** | All 11 gates mandatory | Regulated industries, mission-critical systems | Baseline | ⭐ Low |
+| **Standard** | Gates grouped (1-3, 4-6, 7-10) | Most commercial projects | ~30% faster | ⭐⭐ Medium |
+| **Rapid** | Only Gates 3, 6, 10 | MVPs, PoCs, internal tools | ~60% faster | ⭐⭐⭐ Higher |
+
+### Configuration
+
+```yaml
+# config/llc-config.yaml
+operation_mode: enterprise  # enterprise | standard | rapid
+
+# Gate grouping for Standard mode
+gate_groups:
+  - name: "Specification Bundle"
+    steps: [0.5, 1, 2, 3]
+    gate_after: 3
+  - name: "Planning Bundle"
+    steps: [4, 5, 6]
+    gate_after: 6
+  - name: "Execution Bundle"
+    steps: [7, 8, 9, 10]
+    gate_after: 10
+
+# Rapid mode skips to critical gates only
+rapid_gates: [3, 6, 10]  # PRDs, Architecture, Final Docs
+```
+
+---
+
+## 🤖 Model Routing
+
+Optimize costs by using different models for different stages:
+
+```yaml
+model_routing:
+  # Strategic stages (deep reasoning required)
+  strategic:
+    steps: [0.5, 1, 2, 3, 4, 5, 7]
+    models:
+      - claude-3-7-sonnet
+      - o1-pro
+      - gemini-2.5-pro
+    reasoning_mode: enabled
+  
+  # Operational stages (structured output)
+  operational:
+    steps: [6, 8, 9, 10, 11]
+    models:
+      - claude-3-5-haiku
+      - gpt-4o-mini
+      - gemini-2.0-flash
+    reasoning_mode: disabled
+  
+  # Validation stages (can use local models)
+  validation:
+    steps: ["gate-check"]
+    models:
+      - llama-3.1-70b-local
+      - qwen-2.5-72b-local
+    reasoning_mode: disabled
+```
+
+### Cost Estimates (per average project)
+
+| Stage | Premium Model | Economy Model | Savings |
+|-------|--------------|---------------|---------|
+| Steps 0-5 (Specs) | $15-25 | $3-5 | 80% |
+| Steps 6-10 (Planning) | $10-15 | $2-3 | 80% |
+| Step 11 (Code Gen) | $20-40/hr | $5-8/hr | 75% |
+| **Total Project** | **$200-400** | **$40-80** | **~75%** |
+
+---
+
+## ✅ Automated Gate Validation
+
+Enable AI-powered gate checks to reduce human overhead:
+
+```yaml
+automated_gates:
+  # Simple consistency checks (AI can auto-approve)
+  auto_approve:
+    - gate_1: "Module naming consistency"
+    - gate_7: "Task actionability check"
+    - gate_9: "Test command syntax validation"
+  
+  # Human review required (AI prepares summary)
+  human_review:
+    - gate_2: "Cross-document consistency"
+    - gate_3: "PRD quality assessment"
+    - gate_4: "PRP granularity"
+    - gate_5: "Timeline realism"
+    - gate_6: "Architecture viability"
+    - gate_8: "Design System coverage"
+    - gate_10: "Onboarding clarity"
+    - gate_11: "Security audit"
+```
+
+### Auto-Validation Script
+
+```bash
+# Run automated gate checks
+python scripts/validate-gate.py --gate 1 --auto-approve-if-passed
+```
+
+---
+
+## 🔌 Integration Settings
+
+```yaml
+integrations:
+  # Jira sync (bidirectional)
+  jira:
+    enabled: false
+    project_key: LLC
+    sync_direction: bidirectional  # prp-to-issue, issue-status-to-prp
+  
+  # Linear sync
+  linear:
+    enabled: false
+    team_id: your-team-id
+  
+  # GitHub Projects
+  github:
+    enabled: true
+    project_number: 1
+    auto_create_issues: true
+  
+  # MCP Servers (for dynamic context)
+  mcp:
+    enabled: false
+    servers:
+      - filesystem: { root: "/workspace" }
+      - postgres: { connection: "postgresql://..." }
+      - memory: { type: "sqlite" }
+```
+
+---
+
+## 💾 Context Caching
+
+```yaml
+cache:
+  enabled: true
+  backend: sqlite  # sqlite | redis | memory
+  ttl_hours: 24
+  
+  # Cache expensive operations
+  cache_operations:
+    - step_0.1_conversion
+    - step_5_architecture_analysis
+    - gate_validation_summaries
+  
+  # Never cache (always fresh)
+  no_cache:
+    - step_11_code_generation
+    - security_adr_reviews
+```
+
+---
+
+## 📊 Usage Example
+
+```bash
+# Initialize with Enterprise mode (default)
+llc init --mode enterprise
+
+# Initialize with Rapid mode for MVP
+llc init --mode rapid --skip-gates 1,2,4,5,7,8,9
+
+# Run with custom model routing
+llc run --model-strategic claude-3-7-sonnet --model-operational haiku
+
+# Enable auto-validation for specific gates
+llc run --auto-validate-gates 1,7,9
+
+# Sync PRPs to Jira
+llc sync --to jira --project ABC
+
+# Run with MCP servers
+llc run --mcp-server filesystem --mcp-server postgres
+```
+
+---
+
+## 🚨 Fallback Behavior
+
+If a configured model is unavailable:
+
+```yaml
+fallback_chain:
+  claude-3-7-sonnet:
+    - claude-3-5-sonnet
+    - gpt-4o
+    - gemini-2.5-pro
+  
+  gpt-4o-mini:
+    - claude-3-haiku
+    - gemini-2.0-flash-lite
+```
+
+---
+
+## 📝 Notes
+
+1. **Model routing** requires API keys for all configured providers in `.env`.
+2. **Automated gates** should be audited periodically—review auto-approved decisions.
+3. **MCP integration** is experimental; test with non-critical data first.
+4. **Cache invalidation** happens automatically on document changes.
+
+---
+
+**Next Steps:**
+- Copy this file to `config/llc-config.yaml`
+- Customize for your project needs
+- Run `llc validate-config` to verify syntax
