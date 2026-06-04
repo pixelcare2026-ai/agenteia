@@ -132,6 +132,9 @@ cache:
 | `scripts/validate-gate.py` | Automated gate validation with AI |
 | `scripts/init-project.py` | Interactive project setup wizard |
 | `scripts/pre-commit` | Test enforcement hook (blocks commits without tests) |
+| `scripts/compose-skill.py` | **Skill composition to reduce maintenance overhead** |
+| `skills/base_skill.md` | **Centralized global rules for all skills** |
+| `skills/architect_example.md` | **Example of skill using base composition** |
 | `docs/testing/TEST_ENFORCEMENT_HOOK.md` | Documentation for test enforcement |
 | `ENHANCEMENTS.md` | This document |
 
